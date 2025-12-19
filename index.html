@@ -346,23 +346,54 @@
   }
 
   function showStep() {
-    const step = steps[currentStep];
-    document.getElementById("tourTitle").innerText = step.title;
-    document.getElementById("tourText").innerText = step.text;
+  const step = steps[currentStep];
+  const card = document.getElementById("tourCard");
+  const highlight = document.getElementById("tourHighlight");
 
-    const card = document.getElementById("tourCard");
+  document.getElementById("tourTitle").innerText = step.title;
+  document.getElementById("tourText").innerText = step.text;
 
-    if (step.target) {
-      const el = document.querySelector(step.target);
-      const rect = el.getBoundingClientRect();
-      card.style.top = rect.top + rect.height + 12 + "px";
+  // Reset
+  highlight.style.display = "none";
+  card.style.transform = "none";
+
+  if (step.target) {
+    const el = document.querySelector(step.target);
+    const rect = el.getBoundingClientRect();
+
+    // Highlight
+    highlight.style.display = "block";
+    highlight.style.top = rect.top + "px";
+    highlight.style.left = rect.left + "px";
+    highlight.style.width = rect.width + "px";
+    highlight.style.height = rect.height + "px";
+
+    // Position card intelligently
+    const spaceRight = window.innerWidth - rect.right;
+    const spaceBottom = window.innerHeight - rect.bottom;
+
+    if (spaceRight > 340) {
+      // Place right
+      card.style.top = rect.top + "px";
+      card.style.left = rect.right + 16 + "px";
+    } else if (spaceBottom > 200) {
+      // Place below
+      card.style.top = rect.bottom + 16 + "px";
       card.style.left = rect.left + "px";
     } else {
-      card.style.top = "40%";
+      // Fallback center
+      card.style.top = "50%";
       card.style.left = "50%";
       card.style.transform = "translate(-50%, -50%)";
     }
+
+  } else {
+    // Centered welcome step
+    card.style.top = "50%";
+    card.style.left = "50%";
+    card.style.transform = "translate(-50%, -50%)";
   }
+}
 
   function nextStep() {
     currentStep++;
