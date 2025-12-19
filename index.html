@@ -2,130 +2,382 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <title>AI CV Service Assistent – Demo</title>
+  <title>Usecase – AI Service Assistant</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO: demo niet indexeren -->
+  <meta name="robots" content="noindex, nofollow">
+
   <style>
+    .tour-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 15, 0.7);
+  backdrop-filter: blur(4px);
+  display: none;
+  z-index: 999;
+}
+
+.tour-card {
+  position: absolute;
+  max-width: 320px;
+  background: #161923;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 0 30px rgba(93,220,255,0.2);
+}
+
+.tour-card h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+.tour-card p {
+  font-size: 14px;
+  color: #cfd3ff;
+}
+
+.tour-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tour-actions button {
+  background: linear-gradient(135deg, #5ddcff, #7f9cff);
+  border: none;
+  border-radius: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.tour-actions .ghost {
+  background: transparent;
+  color: #9aa0b3;
+}
+    :root {
+      --bg: #0b0d12;
+      --sidebar: #11131a;
+      --panel: #161923;
+      --accent: #5ddcff;
+      --text: #e6e8ee;
+      --muted: #9aa0b3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f6f7f9;
       margin: 0;
-      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
     }
-    .container {
-      max-width: 900px;
-      margin: 40px auto;
-      background: #ffffff;
-      padding: 30px;
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 32px;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .menu a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 10px 12px;
       border-radius: 8px;
+      font-size: 14px;
     }
-    h1 {
-      margin-top: 0;
+
+    .menu a.active,
+    .menu a:hover {
+      background: var(--panel);
+      color: var(--text);
     }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top, #121525, var(--bg));
+    }
+
+    .header {
+      padding: 20px 28px;
+      border-bottom: 1px solid #1f2230;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* Chat */
+    .chat-wrapper {
+      flex: 1;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
     .chat-box {
-      border: 1px solid #ddd;
-      padding: 15px;
-      height: 320px;
+      flex: 1;
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 20px;
       overflow-y: auto;
-      margin-bottom: 15px;
-      background: #fafafa;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
     }
+
     .message {
-      margin-bottom: 12px;
+      max-width: 70%;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 14px;
+      animation: fadeIn 0.3s ease;
     }
+
     .user {
-      font-weight: bold;
+      background: #2a2e40;
+      margin-left: auto;
     }
+
     .ai {
-      color: #333;
+      background: linear-gradient(135deg, #1c233a, #151a2b);
+      position: relative;
     }
+
+    .ai::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      box-shadow: 0 0 18px rgba(93,220,255,0.08);
+      pointer-events: none;
+    }
+
+    /* Typing indicator */
+    .typing {
+      display: inline-flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #1a1f33;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Input */
     .input-row {
       display: flex;
-      gap: 10px;
+      gap: 12px;
     }
-    input {
+
+    .input-row input {
       flex: 1;
-      padding: 10px;
-      font-size: 16px;
-    }
-    button {
-      padding: 10px 20px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    .examples {
-      margin-top: 20px;
-    }
-    .example {
-      background: #eef1f5;
-      padding: 10px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      border-radius: 4px;
-    }
-    .info {
-      margin-top: 30px;
-      background: #f0f4ff;
-      padding: 15px;
-      border-radius: 6px;
+      background: #0f1220;
+      border: 1px solid #1f2230;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
       font-size: 14px;
+      outline: none;
+    }
+
+    .input-row button {
+      background: linear-gradient(135deg, #5ddcff, #7f9cff);
+      border: none;
+      color: #000;
+      font-weight: 500;
+      padding: 0 20px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.3; }
+      40% { opacity: 1; }
     }
   </style>
 </head>
 <body>
-
-<div class="container">
-  <h1>AI CV Service Assistent (Demo)</h1>
-  <p>Stel een vraag alsof je een CV-monteur op locatie bent.</p>
-
-  <div class="chat-box" id="chatBox">
-    <div class="message ai">
-      👋 Hallo! Welke foutcode zie je of wat is het probleem?
+  <!-- Onboarding Overlay -->
+<div class="tour-overlay" id="tourOverlay">
+  <div class="tour-card" id="tourCard">
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-actions">
+      <button onclick="nextStep()">Volgende</button>
+      <button class="ghost" onclick="endTour()">Overslaan</button>
     </div>
   </div>
-
-  <div class="input-row">
-    <input type="text" id="userInput" placeholder="Bijv: Intergas HRE foutcode 6">
-    <button onclick="sendMessage()">Verstuur</button>
-  </div>
-
-  <div class="examples">
-    <h3>Voorbeeldvragen</h3>
-    <div class="example" onclick="fillExample(this)">Intergas HRE – foutcode 4</div>
-    <div class="example" onclick="fillExample(this)">CV-ketel verliest druk</div>
-    <div class="example" onclick="fillExample(this)">Ketel slaat niet aan na onderhoud</div>
-  </div>
-
-  <div class="info">
-    <strong>Wat is dit?</strong><br>
-    Dit is een demo van een custom AI-tool voor CV-installatiebedrijven.
-    De AI is getraind op interne documentatie zoals foutcodes,
-    onderhoudsprocedures en veiligheidsregels.
-  </div>
 </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">Usecase</div>
+    <nav class="menu">
+      <a href="#" class="active">Chat</a>
+      <a href="#">Manual instructions</a>
+      <a href="#">Knowledge base</a>
+      <a href="#">User</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="header">
+      AI Service Assistant
+    </div>
+
+    <div class="chat-wrapper">
+      <div class="chat-box" id="chatBox">
+        <div class="message ai">
+          Hallo. Waar kan ik je mee helpen?
+        </div>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="userInput" placeholder="Stel een vraag of beschrijf het probleem…">
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </main>
 
 <script>
   function sendMessage() {
     const input = document.getElementById('userInput');
     const chatBox = document.getElementById('chatBox');
-
     if (!input.value) return;
 
+    // User message
     chatBox.innerHTML += `
-      <div class="message user">👤 ${input.value}</div>
-      <div class="message ai">
-        🤖 (Demo) Ik analyseer de situatie en geef een stappenplan op basis van
-        foutcodes, procedures en veiligheidsregels.
-      </div>
+      <div class="message user">${input.value}</div>
     `;
 
-    chatBox.scrollTop = chatBox.scrollHeight;
     input.value = '';
-  }
+    chatBox.scrollTop = chatBox.scrollHeight;
 
-  function fillExample(el) {
-    document.getElementById('userInput').value = el.innerText;
+    // Typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.innerHTML = `
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    `;
+    chatBox.appendChild(typing);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Fake AI response
+    setTimeout(() => {
+      typing.remove();
+      chatBox.innerHTML += `
+        <div class="message ai">
+          Ik analyseer de informatie en geef je een concreet stappenplan op basis van beschikbare kennis.
+        </div>
+      `;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 1200);
   }
 </script>
 
 </body>
+<script>
+  const steps = [
+    {
+      title: "Welkom",
+      text: "Dit is de AI Service Assistant. Deze helpt je sneller problemen op te lossen.",
+      target: null
+    },
+    {
+      title: "Stel je vraag",
+      text: "Beschrijf hier het probleem of de foutcode.",
+      target: ".input-row"
+    },
+    {
+      title: "Navigatie",
+      text: "Via dit menu heb je toegang tot instructies en kennis.",
+      target: ".menu"
+    }
+  ];
+
+  let currentStep = 0;
+
+  function startTour() {
+    if (localStorage.getItem("tourDone")) return;
+    document.getElementById("tourOverlay").style.display = "block";
+    showStep();
+  }
+
+  function showStep() {
+    const step = steps[currentStep];
+    document.getElementById("tourTitle").innerText = step.title;
+    document.getElementById("tourText").innerText = step.text;
+
+    const card = document.getElementById("tourCard");
+
+    if (step.target) {
+      const el = document.querySelector(step.target);
+      const rect = el.getBoundingClientRect();
+      card.style.top = rect.top + rect.height + 12 + "px";
+      card.style.left = rect.left + "px";
+    } else {
+      card.style.top = "40%";
+      card.style.left = "50%";
+      card.style.transform = "translate(-50%, -50%)";
+    }
+  }
+
+  function nextStep() {
+    currentStep++;
+    if (currentStep >= steps.length) {
+      endTour();
+    } else {
+      showStep();
+    }
+  }
+
+  function endTour() {
+    document.getElementById("tourOverlay").style.display = "none";
+    localStorage.setItem("tourDone", "true");
+  }
+
+  window.onload = startTour;
+</script>
 </html>
